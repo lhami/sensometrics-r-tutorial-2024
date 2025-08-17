@@ -2,14 +2,14 @@
 title: "Publication-quality data visualizations using the R tidyverse"
 author: 
   - Jacob Lahne^[Virginia Tech, jlahne@vt.edu]
-  - Leah Hamilton^[Virginia State University, lhamilton@vsu.edu]
+  - Kyle Hamilton^[Flavor Linguist, hamilton@flavorlinguist.com]
 site: "bookdown::bookdown_site"
 documentclass: book
 output:
   bookdown::gitbook: default
   #bookdown::pdf_book: default
-github-repo: lhami/sensometrics-tutorial-2024
-bibliography: sensometrics-2024.bib
+github-repo: jlahne/pangborn-tutorial-2025
+bibliography: pangborn-2025.bib
 ---
 
 # Introduction and welcome {-}
@@ -23,31 +23,35 @@ This workshop is going to be conducted not using slides, but through **livecodin
 
 ## Introductions {-}
 
-### Leah Hamilton, PhD {-}
-
-Leah Hamilton is an Assistant Professor of Sensory & Flavor Science at Virginia State University, in the US. Her primary research interest is flavor language, including the ways that people talk about flavors using their own words in different contexts. In her new position at Virginia State University, she'll be working closely with plant breeders and agricultural scientists to develop sensory-driven specialty crops and support the work of small and underprivileged farmers in the mid-Atlantic US.
+### Kyle Hamilton, PhD {-}
+Kyle Hamilton is the Lead Sensory Data Analyst and Trainer at Flavor Linguist, LLC, in the US. Kyle's primary research interest is flavor language, including the ways that people talk about flavors using their own words in different contexts. [Flavor Linguist](https://flavorlinguist.com) offers data analysis services for language and survey data, or training and support for those looking to do it themselves.
 
 ### Jacob Lahne, PhD {-}
 
 Jacob Lahne is an Associate Professor of Food Science & Technology at Virginia Tech, in the United States.  He runs the Virginia Tech Sensory Evaluation Laboratory, as well as teaching courses in data analytics and coding for food-science research.  His main research focuses are sensory data-analysis methodologies and investigating the sensory properties of fermented and distilled foods and beverages.
 
+### Elizabeth Clark, PhD {-}
+
+Elizabeth Clark is a Senior Scientist in Sensory & Consumer Sciences at McCormick & Company Inc. — a global leader in flavor operating in two segments across 170 countries and territories. McCormick’s passion for Sensory & Consumer Science has led to published research on a replacement for the Scoville heat method for the sensory determination of pungency in capsicum products (Gillette, Appel, & Leggo, 1984), The Sensory Quality System (SQS): a global quality control solution (King et.al, 2022), the EsSense Profile®— a scientific measurement of the human emotional response to flavor (King & Meiselman, 2010), and The Wellsense Profile™ — a questionnaire to measure consumer wellness with foods (King et.al, 2015). Leveraging her interest in data analytics & coding, Elizabeth is helping McCormick usher in a new era of sensory research geared toward addressing rapidly evolving challenges faced by global food & beverage companies.
+
 ## Today's agenda {-}
 
 Today's workshop is going to take ~3 hours, and we'll be covering the following material:
 
-1.  Importing Data
+1.  Importing/Exporting/Organizing Data
     1. Reading tabular data
-    2. Checking data fidelity
-2.  Basics of Tidy Data Analysis
-3.  Intro to `ggplot2`
-4.  Other Packages & Extras
-    1. Adding layers and geoms (e.g., `ggrepel`)
-    2. Plot-builders (e.g., `factoextra`)
-    3. Combining plots
-5.  Fine-Tuning Publication-Quality ggplots
+    2. Workflow overview
+    3. Saving/exporting data
+2.  Intro to `ggplot2`
+    1. Creating plots with `ggplot()`
+    2. Mapping variables to plot elements with `aes()`
+    3. Adding data layers (`geom_*()`s)
+    4. Themes, scales, and facets
+3.  Fine-Tuning Publication-Quality ggplots
     1. Exporting plots
-    2. Formatting text
-    3. Ordering categorical variables
+    2. Fine-tuning plots with categorical/text data
+    3. Fine-tuning SVD biplots
+
   
 ## How we're going to run {-}
 
@@ -55,18 +59,18 @@ This workshop is going to be run with **livecoding**, as noted above.  This mean
 
 ### Recommended approach for livecoding {-}
 
-We recommend that you download the pre-made archive of code and data from the [workshop github repo](https://github.com/lhami/sensometrics-tutorial-2024).  This archive, when unzipped, will have a folder structure and a `.Rproj` file.  We recommend that you close out RStudio, unzip the archive, and double click the `.Rproj` file *in that folder*, which will open a new session of RStudio with proper settings (like the home directory) for the files for this workshop.
+We recommend that you download the pre-made archive of code and data from the [workshop github repo](https://github.com/jlahne/pangborn-tutorial-2025).  This archive, when unzipped, will have a folder structure and a `.Rproj` file.  We recommend that you close out RStudio, unzip the archive, and double click the `.Rproj` file *in that folder*, which will open a new session of RStudio with proper settings (like the home directory) for the files for this workshop.
 
-In that folder, you will find a `data/` folder with the necessary data for the workshop, and a script named `sensometrics-all-code.R`.  This latter file contains all of the code demonstrated in this workshop for your future reference.  You can also follow along with the code at the [workshop's page hosted on github.io](https://lhami.github.io/sensometrics-tutorial-2024) (which you're reading right now), and which will remain available after this workshop.
+In that folder, you will find a `data/` folder with the necessary data for the workshop, and a script named `sensometrics-all-code.R`.  This latter file contains all of the code demonstrated in this workshop for your future reference.  You can also follow along with the code at the [workshop's page hosted on github.io]() (which you're reading right now), and which will remain available after this workshop.
 
-Once you're in RStudio, go to the `File > New File > R Script` menu to open a new script.  Scrips are basically workbooks for you to store sequential lines of code to be run in the `Console`.  It is where you can livecode along!  Even though we are giving you all of the code you need right now, you will learn a lot more if you actively write out the code to follow along, rather than just running the entire code file.
+Once you're in RStudio, go to the `File > New File > R Script` menu to open a new script.  Scripts are basically workbooks for you to store sequential lines of code to be run in the `Console`.  It is where you can livecode along!  Even though we are giving you all of the code you need right now, you will learn a lot more if you actively write out the code to follow along, rather than just running the entire code file.
 
 The `Console` is the place to run code that is short and easy to type, or that you're experimenting with.  It will allow you to write a single line of code, and after you hit `return`, `R` will execute the command.  This is great for "interactive programming", but it isn't so great for building up a complex workflow, or for following along with this workshop!
 
 You can write multiple lines of code in your `R` Script, then execute each one in any order (although keeping a logical sequence from top to bottom will help you keep track of what you're doing).  In an `R` script, everything is expected to be valid R code.
 
 
-```r
+``` r
 You can't write this in an R script because it is plain text.  This will
 cause an error.
 
@@ -88,7 +92,7 @@ Coding means **making mistakes**.  This is fine--as you will surely see today, w
 You can always get help on a particular function by typing `?<search term>`, which will make the help documentation for whatever you've searched for appear. For example, try typing the following to get help for the `sessionInfo()` command:
 
 
-```r
+``` r
 ?sessionInfo
 ```
 

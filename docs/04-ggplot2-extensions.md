@@ -24,7 +24,7 @@ In order to dive into the actual visualization parts of a data analysis workflow
 If you're curious, we've included all of the code we used to wrangle these tibbles in the script `datawrangling.R`, but for now, let's just load them in and use the `FactoMineR` package to get some product coordinates.
 
 
-```r
+``` r
 load("data/cleaned-data.RData")
 
 cider_contingency %>%
@@ -45,7 +45,7 @@ save(ca_cider,
 If you want to label each individual point in the plotting area using text, rather than some symbol or color that indicates the legend off to the side, you can do this using the base `ggplot2` functions `geom_text()` and `geom_label()`:
 
 
-```r
+``` r
 #Let's use the cider CA example from before.
 #We can make our own plots from the coordinates.
 ca_cider$col$coord %>%
@@ -60,7 +60,7 @@ ca_cider_termplot +
 <img src="04-ggplot2-extensions_files/figure-html/using geom_text with 22 sensory attributes-1.png" width="672" style="display: block; margin: auto;" />
 
 
-```r
+``` r
 ca_cider_termplot +
   geom_label()
 ```
@@ -70,7 +70,7 @@ ca_cider_termplot +
 But, as you can see, the text starts to overlap itself quickly even with only a small handful of attributes. The extension I personally use most often, to make crowded plots like this more readable, is the package `ggrepel`, which adds new `geom_text_repel()` and `geom_label_repel()`.
 
 
-```r
+``` r
 ca_cider_termplot +
   ggrepel::geom_label_repel()
 ```
@@ -82,7 +82,7 @@ They're almost identical to the normal text and label `geom_*()`s, but they use 
 Even with a set seed, changing the plot size or adding `geom_*()`s to the plot will also slightly change the locations of the labels, so if you're going to try and find a seed that works well for your data, you should be checking it on your final exported plot at the publication resolution (we'll talk about that next chapter).
 
 
-```r
+``` r
 ca_cider_termplot +
   ggrepel::geom_label_repel(seed = 12345)
 ```
@@ -92,7 +92,7 @@ ca_cider_termplot +
 There are many settings you can play with to adjust these forces, how far a label has to move for a line to show up, whether any labels are left off in dense areas, and how long it tries to find a solution. And, randomly, the ability to give each letter-shape a border in a different color, which seems to be totally undocumented in the help files. It can be useful if there are other, multi-colored `geom_*()`s in the background.
 
 
-```r
+``` r
 raw_cider_data %>%
   mutate(Product = str_c(Sample_Name, Temperature, sep = " ")) %>%
   group_by(Product) %>%
@@ -127,7 +127,7 @@ Another useful tool for visualizing any ordinal/binned data (e.g., the 9-point h
 They limit the jitter to a single direction and ensure that no points are overlapping (or, in the case of `geom_quasirandom()`, that there's a uniform amount of overlap) so you can get a more accurate picture of the density, but take up less space than many faceted `geom_histogram()`s (at least for the same amount of fine-tuning).
 
 
-```r
+``` r
 #The jitter plot is actually not very helpful with this many points
 berry_long_liking %>%
   ggplot(aes(x = Scale, y = Liking, color = Scale)) +
@@ -138,7 +138,7 @@ berry_long_liking %>%
 
 <img src="04-ggplot2-extensions_files/figure-html/using ggbeeswarm to compare ordinal distributions-1.png" width="672" style="display: block; margin: auto;" />
 
-```r
+``` r
 #geom_beeswarm() will also have the same problem, but geom_quasirandom()
 #visualizes the density at each "bin" without us having to specify bins.
 #So these are easy to compare
@@ -154,7 +154,7 @@ berry_long_liking %>%
 If you want to easily add circles and ellipses to a plot (say, the unit circle or a confidence ellipse), you'll probably want to install the `ggforce` package and use `geom_circle()` or `geom_ellipse()`, respectively.
 
 
-```r
+``` r
 berry_mfa_res$quanti.var$coord %>%
   as_tibble(rownames = "Modality") %>%
   ggplot() +
@@ -173,7 +173,7 @@ Most of the additional `geom_*()`s in `ggplot2` extensions involve some sort of 
 So there's nothing these prettying-up packages will do that you can't do yourself, but there are a huge number of `ggplot2` extensions that include some version of a no-gridline minimal theme for convenience. Such as:
 
 
-```r
+``` r
 berry_long_liking %>%
   ggplot(aes(x = Scale, y = Liking, color = Scale)) +
   ggbeeswarm::geom_quasirandom() +
@@ -193,7 +193,7 @@ So far in this chapter, we've been making all of the plots with a call to `ggplo
 Some packages utilize `ggplot2` by making a whole plot for you with their own internal call to `ggplot()`, which means that you can treat it like any other ggplot for the sake of customizing. Most packages which can save a whole plot to a variable or output several plots in a list use `ggplot()` to do so.
 
 
-```r
+``` r
 #FactoMineR uses ggplot for its internal plotting,
 #Which is why we can assign the output to a variable
 #and not see the plot right away
@@ -214,7 +214,7 @@ cider_contingency %>%
 You can see that the last code chunk only output one plot right away, but we can confirm our suspicions with the base `R` `class()` function.
 
 
-```r
+``` r
 class(ca_cider_termplot) # Made with ggplot() ourselves
 ```
 
@@ -222,7 +222,7 @@ class(ca_cider_termplot) # Made with ggplot() ourselves
 ## [1] "gg"     "ggplot"
 ```
 
-```r
+``` r
 class(ca_cider_biplot_facto) # Made with ggplot-based FactoMineR
 ```
 
@@ -230,7 +230,7 @@ class(ca_cider_biplot_facto) # Made with ggplot-based FactoMineR
 ## [1] "gg"     "ggplot"
 ```
 
-```r
+``` r
 class(ca_cider_biplot_green) # Made with ca::ca(), not a plot at all
 ```
 
@@ -238,7 +238,7 @@ class(ca_cider_biplot_green) # Made with ca::ca(), not a plot at all
 ## [1] "list"
 ```
 
-```r
+``` r
 ca_cider_biplot_green # It's two tables of coordinates!
 ```
 
@@ -281,7 +281,7 @@ ca_cider_biplot_green # It's two tables of coordinates!
 What this means is that we can look at the `FactoMineR`-made plot we've saved to `ca_cider_biplot_facto`:
 
 
-```r
+``` r
 ca_cider_biplot_facto
 ```
 
@@ -290,7 +290,7 @@ ca_cider_biplot_facto
 *And* we can still change up many of the elements by adding additional elements, although you're likely to get some weird warning messages *and* some silent errors. (The `ggrepel` error message is actually just because there are too many `geom_text_repel()` labels close-together in a small plots, because expanding `xlim()` crowds everything in the center of the plot.)
 
 
-```r
+``` r
 ca_cider_biplot_facto +
   theme(panel.grid = element_blank(), # Removes the axis lines
         plot.title = element_blank()) + # Removes the title
@@ -305,7 +305,7 @@ ca_cider_biplot_facto +
 
 <img src="04-ggplot2-extensions_files/figure-html/you can change many things about FactoMineR plots with ggplot semantics-1.png" width="672" style="display: block; margin: auto;" />
 
-```r
+``` r
   # Silently fails to change the color scale
 ```
 
@@ -316,7 +316,7 @@ We also can't go back and adjust the parameters passed to `geom_text_repel()` af
 It will almost always be possible to add more `geom_*()`s to plots made by other packages, as long as you don't mind them being added *on top of* any existing elements in the plot.
 
 
-```r
+``` r
 liking_arrow <- data.frame(x1 = 0, y1 = 0, x2 = -0.4, y2 = -0.1, text = "Liking")
 
 ca_cider_biplot_facto +
@@ -336,7 +336,7 @@ If you desperately need to [change a scale or reorder `geom_*()`s from an existi
 You've already seen how to `facet_*()` plots to view "small multiple" plots side-by side:
 
 
-```r
+``` r
 raw_cider_data %>%
   pivot_longer(Fresh_Apples:Synthetic) %>%
   group_by(Sample_Name, Temperature, name) %>%
@@ -359,7 +359,7 @@ cider_count_plot +
 This works very well whenever you have multiple plots using the same `geom_*()`s that you want to show on the same axes, and you can even adjust the axis limits from facet to facet using `scales = "free*"`:
 
 
-```r
+``` r
 cider_count_plot +
   facet_wrap(~name, ncol = 6,
              scales = "free_x") # Each plot now has a different x-axis
@@ -374,7 +374,7 @@ But if you have different plot types entirely (different data sources, different
 The easiest way to do this is using `patchwork`, which will work on ggplots you've made yourself *or* with ones made by packages like `FactoMineR`. *When you have `patchwork` loaded*, the `+` operator will put two plots side-by-side:
 
 
-```r
+``` r
 library(patchwork)
 plot(berry_mfa_res, choix = "var") + plot(berry_mfa_res, partial = "all")
 ```
@@ -384,7 +384,7 @@ plot(berry_mfa_res, choix = "var") + plot(berry_mfa_res, partial = "all")
 And the `/` operator will arrange two plots vertically:
 
 
-```r
+``` r
 plot(berry_mfa_res, choix = "var") / plot(berry_mfa_res, partial = "all")
 ```
 
@@ -393,7 +393,7 @@ plot(berry_mfa_res, choix = "var") / plot(berry_mfa_res, partial = "all")
 The advantage of doing this with a package like `patchwork`, rather than saving separate images, is that it aligns all of the plot areas precisely and that they will more easily move or rearrange certain plot elements like legends and axis labels.
 
 
-```r
+``` r
 plot(berry_mfa_res, choix = "var") + plot(berry_mfa_res, partial = "all") +
   plot_layout(guides = "collect") &
   theme(plot.title = element_blank(),
@@ -405,7 +405,7 @@ plot(berry_mfa_res, choix = "var") + plot(berry_mfa_res, partial = "all") +
 The `&` operator lets you add elements like themes or annotations to all of the plots you've combined together. `plot_layout()` is a `patchwork` function that lets you set relative plot sizes, decide how to arrange more than 2 plots, and move legends:
 
 
-```r
+``` r
 plot(berry_mfa_res, partial = "all") +
   (plot(berry_mfa_res, choix = "var") +
   plot(berry_mfa_res, choix = "freq", invisible = "ind")) +
@@ -420,7 +420,7 @@ plot(berry_mfa_res, partial = "all") +
 If you want to put images anywhere on a visualization, you're struggling to make a complex arrangement with `patchwork`, or you have an `R` `list` structure containing multiple plots (say, the result of a `for` loop, `*apply()`, or `nest()` call), then `cowplot` is another option:
 
 
-```r
+``` r
 berry_mfa_res$separate.analyses %>%
   lapply(function(x) {
     x$ind$coord %>%
@@ -433,7 +433,7 @@ berry_mfa_res$separate.analyses %>%
 
 <img src="04-ggplot2-extensions_files/figure-html/plotting a list-1.png" width="672" style="display: block; margin: auto;" />
 
-```r
+``` r
 #You can also pipe your list into patchwork::wrap_plots()
 #if you have the latest version of patchwork.
 #It's a fairly new package, so it gains big new features very often.
@@ -442,7 +442,7 @@ berry_mfa_res$separate.analyses %>%
 Both of these packages can also add letters and other labels to each plot:
 
 
-```r
+``` r
 plot(berry_mfa_res, choix = "var") + plot(berry_mfa_res, partial = "all") +
   plot_layout(guides = "collect") +
   plot_annotation(tag_levels = 'A') &
@@ -452,7 +452,7 @@ plot(berry_mfa_res, choix = "var") + plot(berry_mfa_res, partial = "all") +
 
 <img src="04-ggplot2-extensions_files/figure-html/labeling plots-1.png" width="672" style="display: block; margin: auto;" />
 
-```r
+``` r
 cowplot::plot_grid(plot(berry_mfa_res, choix = "var"),
                    plot(berry_mfa_res, partial = "all"),
                    labels = "AUTO")
@@ -460,7 +460,7 @@ cowplot::plot_grid(plot(berry_mfa_res, choix = "var"),
 
 <img src="04-ggplot2-extensions_files/figure-html/labeling plots-2.png" width="672" style="display: block; margin: auto;" />
 
-```r
+``` r
 #Cowplot doesn't have a way to combine or move legends.
 #You'd have to move the legends *before* using plot_grid()
 ```
@@ -468,7 +468,7 @@ cowplot::plot_grid(plot(berry_mfa_res, choix = "var"),
 If you need to move or realign the labels so they're not overlapping anything, in `patchwork` you can add `theme(plot.tag.position = c(X, Y))` to individual plots with `+` or to the whole grouping of plots with `&`. The `cowplot::plot_grid()` function has arguments `labels_x` and `labels_y`, which let you adjust the distance from the bottom left hand corner of the figure.
 
 
-```r
+``` r
 plot(berry_mfa_res, choix = "var") + theme(plot.tag.position = c(0.2, 0.95)) +
   plot(berry_mfa_res, partial = "all") + theme(plot.tag.position = c(0.12, 0.95)) +
   plot_layout(guides = "collect") +
@@ -479,7 +479,7 @@ plot(berry_mfa_res, choix = "var") + theme(plot.tag.position = c(0.2, 0.95)) +
 
 <img src="04-ggplot2-extensions_files/figure-html/moving plot labels-1.png" width="672" style="display: block; margin: auto;" />
 
-```r
+``` r
 cowplot::plot_grid(plot(berry_mfa_res, choix = "var"),
                    plot(berry_mfa_res, partial = "all"),
                    labels = "AUTO",
